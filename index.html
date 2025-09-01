@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blueprint Estratégico e Operacional | LiVe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --azul-petroleo: #06192a;
+            --verde-vibrante: #00e800;
+            --branco: #ffffff;
+            --azul-escuro-card: #0A243D;
+            --cinza-texto: #a0aecd;
+            --borda-card: #ffffff20;
+        }
+
+        body {
+            background-color: var(--azul-petroleo);
+            background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+            background-attachment: fixed;
+            font-family: 'Poppins', sans-serif;
+            color: var(--cinza-texto);
+            overscroll-behavior: none;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background-color: rgba(6, 25, 42, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--borda-card);
+        }
+
+        .logo-live {
+            width: 70px;
+            height: auto;
+        }
+        
+        .logo-footer {
+            width: 100px;
+            height: auto;
+        }
+
+        .text-glow {
+            color: var(--verde-vibrante);
+            text-shadow: 0 0 8px rgba(0, 232, 0, 0.7);
+        }
+
+        .card {
+            background-color: var(--azul-escuro-card);
+            border-radius: 12px;
+            border: 1px solid var(--borda-card);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 232, 0, 0.1);
+        }
+
+        .card-diagnostico {
+            border-left: 4px solid var(--verde-vibrante);
+        }
+
+        .font-merriweather {
+            font-family: 'Merriweather', serif;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Timeline Styles --- */
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background-color: var(--verde-vibrante);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+            opacity: 0;
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: all 1.5s ease-in-out;
+        }
+        
+        .timeline.visible::after {
+            opacity: 1;
+            transform: scaleY(1);
+        }
+
+        .timeline-container {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        
+        .timeline-container.left {
+            left: 0;
+        }
+
+        .timeline-container.right {
+            left: 50%;
+        }
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background-color: var(--azul-petroleo);
+            border: 4px solid var(--verde-vibrante);
+            top: 25px;
+            border-radius: 50%;
+            z-index: 1;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .timeline-container.right::after {
+            left: -10px;
+        }
+        
+        .timeline-container.visible::after {
+            transform: scale(1.2);
+        }
+
+        .timeline-container .card {
+            opacity: 0;
+            transform: translateX(-100px);
+            transition: all 0.6s ease-out;
+        }
+
+        .timeline-container.right .card {
+            transform: translateX(100px);
+        }
+
+        .timeline-container.visible .card {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        @media screen and (max-width: 768px) {
+            .timeline::after {
+                left: 31px;
+            }
+
+            .timeline-container {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+
+            .timeline-container.left, .timeline-container.right {
+                left: 0%;
+            }
+
+            .timeline-container.left::after, .timeline-container.right::after {
+                left: 21px;
+            }
+            
+            .timeline-container .card, .timeline-container.right .card {
+                transform: translateX(50px);
+            }
+        }
+        
+        /* --- Tabs Styles --- */
+        .tabs {
+            border-bottom: 2px solid var(--borda-card);
+        }
+        
+        .tab {
+            cursor: pointer;
+            padding: 1rem 1.5rem;
+            color: var(--cinza-texto);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            color: var(--branco);
+        }
+        
+        .tab.active {
+            color: var(--verde-vibrante);
+            border-bottom-color: var(--verde-vibrante);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        /* --- Document Content Styles --- */
+        .document-content h1, .document-content h2, .document-content h3, .document-content h4 {
+            color: var(--branco);
+            font-weight: 600;
+            margin-top: 1.5em;
+            margin-bottom: 0.75em;
+        }
+        .document-content h1 { font-size: 2.25rem; }
+        .document-content h2 { font-size: 1.875rem; }
+        .document-content h3 { font-size: 1.5rem; }
+        .document-content h4 { font-size: 1.25rem; }
+        .document-content p, .document-content li {
+            line-height: 1.8;
+            margin-bottom: 1em;
+        }
+        .document-content strong {
+            color: var(--branco);
+            font-weight: 600;
+        }
+        .document-content ul {
+            list-style-type: disc;
+            padding-left: 2rem;
+        }
+        .document-content ol {
+            list-style-type: decimal;
+            padding-left: 2rem;
+        }
+        .document-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2em 0;
+        }
+        .document-content th, .document-content td {
+            border: 1px solid var(--borda-card);
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+        .document-content th {
+            background-color: var(--azul-escuro-card);
+            color: var(--branco);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header>
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <img src="https://raw.githubusercontent.com/Clebito2/layout/main/Logo%20live%20oficial-36.png" alt="Logo LiVe" class="logo-live">
+            <span class="text-white font-semibold text-lg hidden md:block">Portal de Documentação Estratégica</span>
+            <div class="text-right">
+                <p class="text-glow text-lg font-bold">LiVe</p>
+                <p class="text-cinza-texto text-sm">Ecossistema de Liderança</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-24 md:pt-32">
+        <div class="container mx-auto px-6">
+
+            <!-- Hero Section -->
+            <section class="text-center mb-16 fade-in">
+                <h1 class="text-4xl md:text-6xl font-bold text-white mb-4">Blueprint Estratégico e Operacional</h1>
+                <p class="text-lg md:text-xl max-w-3xl mx-auto">A arquitetura completa para a fundação, gestão e expansão do Ecossistema LiVe.</p>
+            </section>
+
+            <!-- Diagnóstico Estratégico -->
+            <section class="mb-16 fade-in" style="transition-delay: 0.2s;">
+                <div class="card card-diagnostico p-8">
+                    <h2 class="text-3xl font-bold text-glow mb-4">Diagnóstico Estratégico</h2>
+                    <p class="font-merriweather text-lg leading-relaxed text-white">
+                        O Ecossistema LiVe foi concebido para ser uma plataforma de desenvolvimento de liderança de alto impacto, com uma base de valores cristãos e foco em resultados práticos. O mercado de EdTech é competitivo, mas carece de soluções que integrem tecnologia, compliance rigoroso e uma curadoria de conteúdo seletiva sob uma ótica de valores sólidos. Nosso diferencial reside na criação de uma barreira de entrada através de uma comunidade engajada, tecnologia proprietária, proteção robusta de propriedade intelectual e múltiplos modelos de expansão. Este blueprint detalha o caminho para construir e escalar essa visão de forma sustentável e segura.
+                    </p>
+                </div>
+            </section>
+            
+            <!-- Tabs Navigation and Content -->
+            <section class="fade-in" style="transition-delay: 0.4s;">
+                <div class="card p-4 sm:p-8">
+                    <!-- Tabs -->
+                    <div class="tabs flex flex-wrap -mx-4 -mt-4 sm:-mx-8 sm:-mt-8 mb-8">
+                        <div class="tab active text-sm sm:text-base" data-tab="blueprint">Blueprint</div>
+                        <div class="tab text-sm sm:text-base" data-tab="juridico">Jurídico & Compliance</div>
+                        <div class="tab text-sm sm:text-base" data-tab="playbooks">Playbooks Operacionais</div>
+                        <div class="tab text-sm sm:text-base" data-tab="jornadas">Jornadas</div>
+                    </div>
+
+                    <!-- Tab Content: Blueprint -->
+                    <div id="tab-blueprint" class="tab-content active">
+                        <div class="timeline">
+                            <!-- Timeline Item 1 -->
+                            <div class="timeline-container left">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">1. Roadmap de Tecnologia</h3>
+                                    <p class="text-sm">Construção da infraestrutura digital: Plataforma LMS proprietária, CRM com IA, App Mobile e capacidade multi-idioma/moeda. Base para uma experiência escalável e global.</p>
+                                </div>
+                            </div>
+                            <!-- Timeline Item 2 -->
+                            <div class="timeline-container right">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">2. Jurídico e Compliance</h3>
+                                    <p class="text-sm">Estruturação de contratos (Exclusividade, NDAs), políticas de privacidade (LGPD/GDPR), proteção de PI e compliance fiscal para mitigar riscos e garantir segurança jurídica.</p>
+                                </div>
+                            </div>
+                            <!-- Timeline Item 3 -->
+                            <div class="timeline-container left">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">3. Growth Plan</h3>
+                                    <p class="text-sm">Estratégia de aquisição e retenção de clientes através de um funil de vendas avançado, com métricas e OKRs claros para impulsionar o crescimento sustentável.</p>
+                                </div>
+                            </div>
+                            <!-- Timeline Item 4 -->
+                            <div class="timeline-container right">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">4. Gestão de Riscos e Manuais</h3>
+                                    <p class="text-sm">Criação do comitê de crise, planos de contingência de TI (Disaster Recovery), seguros (Cibernético, E&O) e manuais operacionais para garantir a resiliência do negócio.</p>
+                                </div>
+                            </div>
+                            <!-- Timeline Item 5 -->
+                            <div class="timeline-container left">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">5. Modelos de Expansão</h3>
+                                    <p class="text-sm">Desenvolvimento de três vetores de escala: Franquia Operacional, Licenciamento Corporativo e Plataforma White Label, diversificando as fontes de receita.</p>
+                                </div>
+                            </div>
+                            <!-- Timeline Item 6 -->
+                            <div class="timeline-container right">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">6. Política de Reinvestimento</h3>
+                                    <p class="text-sm">Alocação estratégica de lucros com foco em Inovação (30%), Aquisição de Experts (20%), Marketing (20%), Conteúdo Premium (10%), Reserva (15%) e Impacto Social (5%).</p>
+                                </div>
+                            </div>
+                            <!-- Timeline Item 7 -->
+                            <div class="timeline-container left">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">7. Governança e Ética Cristã</h3>
+                                    <p class="text-sm">Estabelecimento de princípios éticos, política antifraude e uma estrutura de governança com Conselho Consultivo Misto para garantir o alinhamento com a missão.</p>
+                                </div>
+                            </div>
+                             <!-- Timeline Item 8 -->
+                             <div class="timeline-container right">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">8. Comunidade e Engajamento</h3>
+                                    <p class="text-sm">Criação do Clube de Benefícios (VIPLive) e implementação de um sistema de gamificação completo para fomentar a retenção e o engajamento da comunidade.</p>
+                                </div>
+                            </div>
+                            <!-- Timeline Item 9 -->
+                            <div class="timeline-container left">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">9. Internacionalização</h3>
+                                    <p class="text-sm">Plano de expansão global baseado em benchmarks de EdTechs, adaptação legal/cultural e MVP em mercados estratégicos antes da expansão para o inglês.</p>
+                                </div>
+                            </div>
+                             <!-- Timeline Item 10 -->
+                             <div class="timeline-container right">
+                                <div class="card p-6">
+                                    <h3 class="text-xl font-bold text-glow mb-2">10. Programa de Experts</h3>
+                                    <p class="text-sm">Estrutura detalhada para atração, seleção, onboarding, desenvolvimento e remuneração de especialistas de alto nível, o principal ativo intelectual da LiVe.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tab Content: Jurídico & Compliance -->
+                    <div id="tab-juridico" class="tab-content document-content">
+                        <!-- Conteúdo será injetado aqui -->
+                    </div>
+
+                    <!-- Tab Content: Playbooks -->
+                    <div id="tab-playbooks" class="tab-content document-content">
+                        <!-- Conteúdo será injetado aqui -->
+                    </div>
+
+                    <!-- Tab Content: Jornadas -->
+                    <div id="tab-jornadas" class="tab-content document-content">
+                       <!-- Conteúdo será injetado aqui -->
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-black mt-20 py-6">
+        <div class="container mx-auto px-6 text-center text-cinza-texto">
+            <p>LiVe Consultoria & Treinamento | Um farol, um norte e uma ferramenta de navegação.</p>
+            <p class="text-xs mt-2">&copy; 2025 Ecossistema LiVe. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Animações on Scroll ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        document.querySelectorAll('.fade-in, .timeline-container, .timeline').forEach(el => {
+            observer.observe(el);
+        });
+
+        // --- Lógica das Abas ---
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetId = `tab-${tab.dataset.tab}`;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === targetId) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // --- Injeção de Conteúdo dos Documentos ---
+        const documentos = {
+            juridico: `
+                <h2>Documentação Jurídica e de Compliance</h2>
+                
+                <!-- Manual de Compliance e Governança -->
+                <h3>Manual de Compliance e Governança LiVe</h3>
+                <h4>Seção 1: Introdução</h4>
+                <p><strong>1.1. Propósito:</strong> Este manual estabelece os pilares de conduta ética, conformidade legal e governança corporativa para todos os colaboradores, parceiros e especialistas do Ecossistema LiVe. Nosso compromisso é operar com integridade inabalável, alinhados aos nossos valores cristãos e à legislação vigente.</p>
+                <p><strong>1.2. Abrangência:</strong> As diretrizes aqui contidas aplicam-se a todos os diretores, colaboradores, especialistas, fornecedores e parceiros de negócio da LiVe.</p>
+                
+                <h4>Seção 2: Princípios Fundamentais de Compliance</h4>
+                <ul>
+                    <li><strong>Integridade e Ética Cristã:</strong> Todas as ações e decisões de negócio devem ser pautadas pela honestidade, justiça, defesa da dignidade humana e da família, conforme explicitado em nosso Código de Ética.</li>
+                    <li><strong>Transparência:</strong> As operações financeiras, contratuais e de comunicação devem ser claras e abertas à auditoria.</li>
+                    <li><strong>Responsabilidade (Accountability):</strong> Cada indivíduo é responsável por suas ações e pela adesão a este manual. A estrutura de responsabilidade solidária é limitada à atuação individual de cada parte.</li>
+                    <li><strong>Conformidade Legal:</strong> Estrita observância à legislação, incluindo, mas não se limitando a, LGPD, GDPR, leis anticorrupção (Lei 12.846/13), direito do consumidor, leis tributárias e trabalhistas.</li>
+                </ul>
+
+                <h4>Seção 3: Governança Corporativa</h4>
+                <p><strong>3.1. Estrutura de Governança:</strong> A LiVe adota um modelo de governança com um Conselho Consultivo Misto, conforme detalhado no blueprint, para garantir a supervisão estratégica e o alinhamento com a missão.</p>
+                <p><strong>3.2. Auditorias:</strong> Serão conduzidas auditorias anuais (fiscais e de processos) por uma firma externa independente, com relatórios disponibilizados às partes interessadas. Revisões semestrais de compliance fiscal e trabalhista serão realizadas internamente.</p>
+                <p><strong>3.3. Canal de Denúncias:</strong> Será mantido um canal de denúncias independente e sigiloso para o reporte de qualquer violação deste manual ou da legislação. Todas as denúncias serão apuradas rigorosamente, garantindo a não retaliação ao denunciante.</p>
+
+                <h4>Seção 4: Políticas Específicas</h4>
+                <p><strong>4.1. Política Antifraude e Anticorrupção:</strong> É proibido oferecer, prometer, dar ou receber qualquer vantagem indevida, seja a agentes públicos ou privados. Todas as transações financeiras devem ser devidamente registradas e transparentes.</p>
+                <p><strong>4.2. Política de Proteção de Dados (LGPD/GDPR):</strong> A coleta, armazenamento e uso de dados pessoais seguirão rigorosamente os princípios da LGPD e GDPR. O consentimento explícito será a base para o tratamento de dados, e os direitos dos titulares serão garantidos através de um canal DPO dedicado.</p>
+                <p><strong>4.3. Política de Propriedade Intelectual:</strong> A LiVe respeita e protege a propriedade intelectual. Todo conteúdo produzido por especialistas é protegido por contrato, e a empresa utilizará ferramentas de monitoramento para coibir o plágio e a pirataria.</p>
+
+                <hr class="my-8 border-gray-700">
+
+                <!-- Manual de Conduta e Ética para Especialistas -->
+                <h3>Manual de Conduta e Ética para Especialistas LiVe</h3>
+                <h4>1. Compromisso com a Excelência e a Verdade</h4>
+                <p>O especialista compromete-se a fornecer conteúdo de alta qualidade, preciso, atualizado e fundamentado em conhecimento sólido e experiência prática. É vedada a disseminação de informações falsas, enganosas ou plagiadas.</p>
+                
+                <h4>2. Postura Profissional e Respeito</h4>
+                <p>A interação com alunos, outros especialistas e a equipe LiVe deve ser sempre pautada pelo respeito mútuo, cordialidade e profissionalismo. São intoleráveis quaisquer formas de assédio, discriminação ou desrespeito.</p>
+
+                <h4>3. Confidencialidade e Privacidade</h4>
+                <p>O especialista deve tratar todas as informações dos alunos e dados internos da LiVe com o mais alto grau de confidencialidade, conforme estipulado no Acordo de Confidencialidade (NDA).</p>
+
+                <h4>4. Alinhamento de Valores</h4>
+                <p>O conteúdo ministrado e a conduta pública do especialista, quando associado à marca LiVe, devem estar em harmonia com os princípios éticos cristãos da plataforma, defendendo a dignidade humana, a família e a integridade.</p>
+
+                <hr class="my-8 border-gray-700">
+
+                <!-- Acordo de Confidencialidade (NDA) -->
+                <h3>Acordo de Confidencialidade (NDA) LiVe</h3>
+                <h4>Cláusulas Principais:</h4>
+                <ol>
+                    <li><strong>Definição de Informação Confidencial:</strong> Abrange segredos comerciais, estratégias, dados financeiros, listas de clientes, conteúdo de cursos, metodologias, know-how e qualquer outra informação não pública.</li>
+                    <li><strong>Obrigações da Parte Receptora:</strong> Manter sigilo absoluto, não divulgar a terceiros, utilizar a informação exclusivamente para a finalidade do contrato e devolver/destruir o material ao término da relação.</li>
+                    <li><strong>Prazo de Vigência do Sigilo:</strong> A obrigação de confidencialidade perdurará por um período de 10 (dez) anos após o término da relação contratual.</li>
+                    <li><strong>Penalidades:</strong> A quebra do sigilo acarretará em multas contratuais significativas, sem prejuízo da responsabilização por perdas e danos.</li>
+                </ol>
+                <h4>Anexo I - Especificidades por Modelo:</h4>
+                <ul>
+                    <li><strong>CEO (Cliente):</strong> Foco na proteção de dados estratégicos, financeiros e de clientes da empresa do mentorado/cliente.</li>
+                    <li><strong>Especialista:</strong> Foco na proteção do conteúdo, métodos, técnicas de ensino e dados dos alunos.</li>
+                </ul>
+
+                <hr class="my-8 border-gray-700">
+
+                <!-- Termos de Uso e Política de Privacidade -->
+                <h3>Termos de Uso e Política de Privacidade LiVe</h3>
+                <h4>Termos de Uso:</h4>
+                <ul>
+                    <li><strong>Uso da Plataforma:</strong> O acesso é pessoal e intransferível. É vedada a cópia, distribuição ou pirataria do conteúdo.</li>
+                    <li><strong>Responsabilidades do Usuário:</strong> O usuário é responsável por manter a segurança de sua senha e por todo o conteúdo que postar nos fóruns.</li>
+                    <li><strong>Política de Reembolso:</strong> As regras para reembolso de cursos e produtos serão claramente especificadas na página de cada oferta, em conformidade com o Código de Defesa do Consumidor.</li>
+                </ul>
+                <h4>Política de Privacidade (LGPD/GDPR):</h4>
+                <ul>
+                    <li><strong>Controlador dos Dados:</strong> LiVe Consultoria & Treinamento.</li>
+                    <li><strong>Dados Coletados:</strong> Dados cadastrais (nome, e-mail), dados de pagamento e dados de progresso na plataforma.</li>
+                    <li><strong>Finalidade:</strong> Prestação dos serviços educacionais, suporte, comunicação e envio de marketing com consentimento.</li>
+                    <li><strong>Compartilhamento:</strong> Os dados não serão vendidos ou compartilhados com terceiros, exceto com operadores essenciais (gateway de pagamento, plataforma de e-mail), sob estritos contratos de confidencialidade.</li>
+                    <li><strong>Canal do Titular (DPO):</strong> O e-mail dpo@liveconsultoria.com estará disponível para qualquer requisição de direitos.</li>
+                </ul>
+            `,
+            playbooks: `
+                <h2>Playbooks Operacionais</h2>
+
+                <h3>Playbook Operacional: Cursos</h3>
+                <p>Este playbook estabelece o processo padrão para o planejamento, captação, execução e avaliação de todos os cursos oferecidos no Ecossistema LiVe, garantindo um padrão de qualidade e uma abordagem estruturada para o sucesso.</p>
+                <h4>Fase 1: Planejamento do Curso</h4>
+                <ol>
+                    <li><strong>Definição da Proposta de Valor:</strong> Identificar a necessidade do público-alvo e definir os objetivos de aprendizagem.</li>
+                    <li><strong>Estruturação do Conteúdo:</strong> Desenvolver uma ementa detalhada e uma metodologia de ensino engajadora.</li>
+                    <li><strong>Definição de Formato e Recursos:</strong> Escolher o formato (online, presencial), a plataforma e estabelecer o orçamento e o preço.</li>
+                </ol>
+                <h4>Fase 2: Captação e Inscrições</h4>
+                <ol>
+                    <li><strong>Criação de Materiais de Marketing:</strong> Desenvolver a página de vendas, vídeos de apresentação e peças de divulgação.</li>
+                    <li><strong>Execução da Campanha de Lançamento:</strong> Divulgar o curso nos canais da LiVe e do especialista.</li>
+                    <li><strong>Gestão de Inscrições:</strong> Processar as matrículas e pagamentos de forma eficiente.</li>
+                </ol>
+                <h4>Fase 3: Execução do Curso</h4>
+                <ol>
+                    <li><strong>Preparação do Ambiente:</strong> Configurar a área de membros (LMS) ou preparar o local físico.</li>
+                    <li><strong>Entrega das Aulas:</strong> Ministrar o conteúdo com excelência, promovendo o engajamento e oferecendo suporte.</li>
+                    <li><strong>Gestão da Comunidade:</strong> Fomentar a interação e a troca de experiências entre os alunos.</li>
+                </ol>
+                <h4>Fase 4: Avaliação e Melhoria Contínua</h4>
+                <ol>
+                    <li><strong>Coleta de Feedback:</strong> Aplicar pesquisas de satisfação (NPS) e coletar depoimentos.</li>
+                    <li><strong>Análise de Resultados:</strong> Avaliar o desempenho financeiro e pedagógico do curso.</li>
+                    <li><strong>Plano de Melhorias:</strong> Utilizar os aprendizados para aprimorar futuras edições.</li>
+                </ol>
+
+                <hr class="my-8 border-gray-700">
+
+                <h3>Playbook Operacional: Mentorias</h3>
+                <p>Este playbook detalha o ciclo de vida de um programa de mentoria, focando na personalização e no impacto para o desenvolvimento dos mentorados.</p>
+                <h4>Fase 1: Planejamento do Programa</h4>
+                <ol>
+                    <li><strong>Definição de Objetivos e Formato:</strong> Estruturar a oferta de mentoria (individual/grupo), definir o público-alvo e os resultados esperados.</li>
+                    <li><strong>Estruturação da Metodologia:</strong> Desenvolver um guia metodológico e um kit de ferramentas (diagnóstico, plano de ação) para os mentores.</li>
+                </ol>
+                <h4>Fase 2: Captação e Seleção</h4>
+                <ol>
+                    <li><strong>Divulgação e Aplicação:</strong> Criar uma página informativa e divulgar o programa para atrair interessados.</li>
+                    <li><strong>Diagnóstico e Seleção:</strong> Conduzir uma sessão diagnóstica com os candidatos para avaliar o *fit* com o programa.</li>
+                    <li><strong>Formalização e Onboarding:</strong> Enviar o contrato, processar o pagamento e realizar uma sessão de alinhamento de expectativas.</li>
+                </ol>
+                <h4>Fase 3: Execução das Sessões</h4>
+                <ol>
+                    <li><strong>Condução das Sessões:</strong> Realizar os encontros focando nas necessidades do mentorado, utilizando a metodologia LiVe.</li>
+                    <li><strong>Acompanhamento Contínuo:</strong> Oferecer suporte entre as sessões e monitorar o progresso em relação aos objetivos.</li>
+                </ol>
+                <h4>Fase 4: Avaliação e Encerramento</h4>
+                <ol>
+                    <li><strong>Avaliação Final:</strong> Coletar feedback detalhado sobre a experiência e os resultados alcançados.</li>
+                    <li><strong>Análise de Impacto:</strong> Avaliar o impacto do programa e planejar os próximos passos na jornada do líder.</li>
+                </ol>
+                
+                <hr class="my-8 border-gray-700">
+
+                <h3>Playbook Operacional: Masterclasses</h3>
+                <p>Este playbook estrutura o processo para garantir que cada Masterclass seja um evento de alto impacto, fortalecendo a comunidade e a marca LiVe.</p>
+                <h4>Fase 1: Planejamento</h4>
+                <ol>
+                    <li><strong>Definição do Tema e Especialista:</strong> Selecionar um tema relevante e um especialista de renome para conduzir o evento.</li>
+                    <li><strong>Estruturação do Conteúdo:</strong> Colaborar com o especialista para criar uma apresentação densa, prática e engajadora.</li>
+                    <li><strong>Planejamento Técnico:</strong> Escolher a plataforma de transmissão e garantir todos os recursos técnicos necessários.</li>
+                </ol>
+                <h4>Fase 2: Divulgação e Inscrições</h4>
+                <ol>
+                    <li><strong>Criação da Página do Evento:</strong> Desenvolver uma página de inscrição com todas as informações sobre a Masterclass.</li>
+                    <li><strong>Execução da Campanha:</strong> Divulgar o evento nos canais da comunidade LiVe e do especialista.</li>
+                </ol>
+                <h4>Fase 3: Execução</h4>
+                <ol>
+                    <li><strong>Ensaio Técnico:</strong> Realizar um ensaio técnico obrigatório com o especialista para garantir uma transmissão sem falhas.</li>
+                    <li><strong>Condução ao Vivo:</strong> Entregar o conteúdo com moderação da LiVe, gerenciando a interação e o Q&A.</li>
+                </ol>
+                <h4>Fase 4: Pós-Evento</h4>
+                <ol>
+                    <li><strong>Coleta de Feedback:</strong> Enviar uma pesquisa de satisfação aos participantes.</li>
+                    <li><strong>Disponibilização de Conteúdo:</strong> Publicar a gravação e os materiais de apoio no portal da comunidade.</li>
+                    <li><strong>Análise de Resultados:</strong> Avaliar o sucesso do evento e planejar futuras edições.</li>
+                </ol>
+            `,
+            jornadas: `
+                <h2>Jornadas do Ecossistema</h2>
+                <h3>Jornada dos Membros (CEO)</h3>
+                <p>O caminho de um líder dentro do Ecossistema LiVe é uma jornada de transformação contínua, projetada para levá-lo do conhecimento à maestria.</p>
+                <ol>
+                    <li><strong>Conscientização e Descoberta:</strong> O CEO identifica uma necessidade (clareza estratégica, networking, liderança) e encontra a LiVe através de indicações ou conteúdo de valor.</li>
+                    <li><strong>Engajamento e Diagnóstico:</strong> Através de uma conversa inicial, realizamos um diagnóstico profundo de seus desafios.</li>
+                    <li><strong>Solução (Mentoria/Consultoria):</strong> Início de um programa personalizado com um plano de ação claro e acompanhamento focado em resultados.</li>
+                    <li><strong>Formação Complementar:</strong> Participação em cursos (Liderança Antifrágil, Vendas) para aprofundar conhecimentos teóricos.</li>
+                    <li><strong>Integração à Comunidade:</strong> Acesso ao ecossistema contínuo com masterclasses, sessões de conselho e networking de alto nível.</li>
+                    <li><strong>Tornando-se um Especialista:</strong> O CEO evolui para compartilhar sua expertise, produzindo conteúdo (livros, cursos) e se tornando um mentor para outros líderes.</li>
+                </ol>
+                <h3>Jornada dos Especialistas</h3>
+                <p>O processo de parceria com um especialista é estruturado para garantir alinhamento, qualidade e uma colaboração de longo prazo mutuamente benéfica.</p>
+                <ol>
+                    <li><strong>Identificação e Contato Inicial:</strong> A LiVe prospecta ativamente especialistas alinhados com nossos valores e temas centrais.</li>
+                    <li><strong>Apresentação da Proposta e Alinhamento:</strong> Apresentamos o ecossistema, o público e os modelos de parceria, buscando um alinhamento de propósito.</li>
+                    <li><strong>Definição do Escopo e Contratualização:</strong> Colaborativamente, definimos o produto (curso, mentoria) e formalizamos a parceria através de um contrato robusto.</li>
+                    <li><strong>Desenvolvimento do Conteúdo:</strong> O especialista cria o conteúdo com o suporte da nossa equipe de produção e design instrucional.</li>
+                    <li><strong>Divulgação e Lançamento:</strong> Executamos uma campanha de marketing conjunta para promover a nova oferta.</li>
+                    <li><strong>Entrega e Avaliação:</strong> O especialista entrega o conteúdo com excelência, e ao final, coletamos feedback para melhoria contínua.</li>
+                    <li><strong>Engajamento Contínuo:</strong> Especialistas de alta performance são convidados para novas oportunidades, fortalecendo um relacionamento de longo prazo.</li>
+                </ol>
+            `
+        };
+
+        document.getElementById('tab-juridico').innerHTML = documentos.juridico;
+        document.getElementById('tab-playbooks').innerHTML = documentos.playbooks;
+        document.getElementById('tab-jornadas').innerHTML = documentos.jornadas;
+
+    </script>
+</body>
+</html>
+
